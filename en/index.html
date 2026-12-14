@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chysto — apartment cleaning with an instant price calculator</title>
+<meta name="description" content="Apartment and house cleaning: get your price in 30 seconds and book — a manager confirms via Telegram, Viber or a phone call.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="../img/hero.jpg">
+<style>
+:root{
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff,#0e1726);
+  --soft: light-dark(#f2f5fb,#152036);
+  --card: light-dark(#ffffff,#18243b);
+  --ink: light-dark(#14213d,#eef2fa);
+  --muted: light-dark(#55627c,#a8b3c9);
+  --line: light-dark(#dfe5f0,#26344f);
+  --blue: light-dark(#1e4fd8,#6f93ff);
+  --blue-deep: light-dark(#163a9e,#93adff);
+  --navy:#0f1b33;
+  --coral: #ff6f59;
+  --coral-ink: light-dark(#c2412c,#ff8f7d);
+  --ok: light-dark(#13805b,#4fd39f);
+  --err: light-dark(#c62f3b,#ff7b86);
+  --r: 20px;
+  --shadow: 0 14px 40px light-dark(rgba(20,33,61,.10),rgba(0,0,0,.4));
+}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:16px;overflow-x:hidden}
+a{color:inherit}
+img,svg{display:block;max-width:100%}
+.wrap{width:min(1200px,100% - 40px);margin-inline:auto}
+section{padding:96px 0}
+h1,h2,h3{line-height:1.12;letter-spacing:-.02em}
+h2{font-size:clamp(30px,4.2vw,46px);margin-bottom:14px}
+.lead{color:var(--muted);font-size:18px;max-width:620px}
+.sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;border:0;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;transition:transform .2s,box-shadow .2s,background .2s,color .2s}
+.btn-main{background:var(--blue);color:#fff;box-shadow:0 10px 24px rgba(30,79,216,.3)}
+.btn-main:hover{transform:translateY(-2px);background:var(--blue-deep)}
+.btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn-ghost:hover{border-color:var(--blue)}
+.btn-light{background:#fff;color:var(--navy)}
+.btn-light:hover{transform:translateY(-2px)}
+.btn-glass{background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.45);backdrop-filter:blur(6px)}
+.btn-glass:hover{background:rgba(255,255,255,.24)}
+.note{display:inline-block;font-size:13px;color:var(--coral-ink);background:light-dark(#fff1ee,#3a2220);border-radius:8px;padding:4px 10px;font-weight:600}
+
+/* header */
+header{position:fixed;inset:0 0 auto;z-index:50;transition:background .3s,box-shadow .3s,color .3s;color:#fff}
+header.solid{background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(12px);box-shadow:0 1px 0 var(--line);color:var(--ink)}
+.hdr{display:flex;align-items:center;justify-content:space-between;height:72px;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:21px;text-decoration:none}
+.logo-mark{width:36px;height:36px;border-radius:11px;background:var(--blue);display:grid;place-items:center}
+nav ul{display:flex;gap:28px;list-style:none}
+nav a{text-decoration:none;font-weight:600;font-size:15px;opacity:.85}
+nav a:hover{opacity:1}
+.hdr-right{display:flex;align-items:center;gap:10px}
+.theme-btn{width:44px;height:44px;border-radius:50%;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer;display:grid;place-items:center;opacity:.8}
+.hdr .btn{min-height:44px;padding:0 20px;font-size:15px}
+@media (max-width:900px){nav{display:none}.hdr .btn-main{display:none}}
+
+/* hero */
+.hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;padding:120px 0 56px;color:#fff;overflow:hidden;background:var(--navy)}
+.hero-bg{position:absolute;inset:-8% 0 0;background:url("../img/hero.jpg") center/cover no-repeat;will-change:transform}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,20,40,.82) 0%,rgba(10,20,40,.55) 45%,rgba(10,20,40,.15) 100%),linear-gradient(0deg,rgba(10,20,40,.7),transparent 45%)}
+.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:end}
+.hero h1{font-size:clamp(40px,6.4vw,80px);margin-bottom:20px;max-width:12ch}
+.hero .sub{font-size:clamp(17px,1.6vw,20px);opacity:.9;max-width:520px}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 26px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills a{font-size:14px;font-weight:600;text-decoration:none;padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(6px);transition:background .2s}
+.pills a:hover{background:rgba(255,255,255,.25)}
+.glass{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:24px;padding:26px}
+.glass .lbl{font-size:14px;opacity:.85}
+.glass .big{font-size:clamp(34px,4vw,46px);font-weight:800;letter-spacing:-.03em;margin:2px 0 14px;font-variant-numeric:tabular-nums}
+.glass ul{list-style:none;display:grid;gap:10px;margin-bottom:20px;font-size:15px}
+.glass li{display:flex;gap:10px;align-items:center}
+.glass li svg{flex:none}
+.glass .btn{width:100%}
+.scroll-hint{position:absolute;left:50%;bottom:16px;z-index:2;width:26px;height:42px;border:2px solid rgba(255,255,255,.6);border-radius:14px;transform:translateX(-50%)}
+.scroll-hint::after{content:"";position:absolute;left:50%;top:8px;width:4px;height:8px;border-radius:2px;background:#fff;transform:translateX(-50%);animation:wheel 1.8s ease-in-out infinite}
+@keyframes wheel{0%{opacity:0;top:6px}30%{opacity:1}100%{opacity:0;top:22px}}
+@media (max-width:900px){
+  .hero{align-items:flex-end;padding:100px 0 40px}
+  .hero-bg{background-position:68% center}
+  .hero .wrap{grid-template-columns:1fr;gap:26px}
+  .hero::after{background:linear-gradient(0deg,rgba(10,20,40,.92) 0%,rgba(10,20,40,.6) 55%,rgba(10,20,40,.35) 100%)}
+  .scroll-hint{display:none}
+}
+
+/* stats */
+.stats{padding:0;margin-top:-1px;background:var(--navy);color:#fff}
+.stats .wrap{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(255,255,255,.14)}
+.stat{padding:30px 20px;border-left:1px solid rgba(255,255,255,.14)}
+.stat:first-child{border-left:0;padding-left:0}
+.stat b{display:block;font-size:clamp(32px,4vw,48px);font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}
+.stat span{opacity:.75;font-size:15px}
+@media (max-width:800px){.stats .wrap{grid-template-columns:1fr 1fr}.stat{padding:22px 0 22px 18px}.stat:nth-child(odd){border-left:0;padding-left:0}.stat:nth-child(n+3){border-top:1px solid rgba(255,255,255,.14)}}
+
+/* services */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:40px}
+.svc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:transform .3s,box-shadow .3s}
+.svc:hover{transform:translateY(-6px);box-shadow:var(--shadow)}
+.svc-img{aspect-ratio:4/3;overflow:hidden;position:relative}
+.svc-img img{width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .6s}
+.svc:hover .svc-img img{transform:scale(1.06)}
+.svc-img .tag{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.92);color:#14213d;font-weight:800;font-size:14px;border-radius:999px;padding:6px 12px}
+.svc-body{padding:20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.svc h3{font-size:20px}
+.svc p{color:var(--muted);font-size:15px;flex:1}
+.svc .btn{min-height:46px;font-size:15px}
+@media (max-width:1050px){.cards{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.cards{grid-template-columns:1fr}}
+
+/* before / after */
+.ba-sec{background:var(--soft)}
+.ba-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:48px;align-items:center}
+.ba-list{list-style:none;display:grid;gap:12px;margin-top:24px}
+.ba-list li{display:flex;gap:12px;align-items:flex-start;font-weight:600}
+.ba-list li svg{flex:none;color:var(--blue);margin-top:2px}
+.ba{position:relative;aspect-ratio:16/10;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);user-select:none;touch-action:pan-y;--pos:50%}
+.ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none}
+.ba .before{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+.ba .lab{position:absolute;top:14px;z-index:2;background:rgba(15,27,51,.75);color:#fff;font-weight:700;font-size:14px;border-radius:999px;padding:6px 14px}
+.ba .lab.l{left:14px}.ba .lab.r{right:14px}
+.ba .bar{position:absolute;top:0;bottom:0;left:var(--pos);width:3px;background:#fff;transform:translateX(-50%);z-index:3}
+.ba .knob{position:absolute;top:50%;left:var(--pos);width:52px;height:52px;border-radius:50%;background:#fff;color:var(--navy);transform:translate(-50%,-50%);z-index:4;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.ba input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;z-index:5;margin:0}
+.ba input:focus-visible ~ .knob{outline:3px solid var(--coral);outline-offset:3px}
+@media (max-width:900px){.ba-grid{grid-template-columns:1fr;gap:28px}}
+
+/* calculator */
+.calc{display:grid;grid-template-columns:1.25fr .75fr;gap:24px;margin-top:36px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px}
+.step{padding:22px 0;border-bottom:1px solid var(--line)}
+.step:first-child{padding-top:0}
+.step:last-child{border-bottom:0;padding-bottom:0}
+.step-t{font-weight:700;margin-bottom:12px;display:flex;justify-content:space-between;gap:10px}
+.step-t small{color:var(--muted);font-weight:500}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.seg button,.chips button,.ctype button{font:inherit;font-weight:600;font-size:15px;min-height:48px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;transition:all .2s}
+.seg button[aria-pressed="true"],.chips button[aria-pressed="true"],.ctype button[aria-pressed="true"]{border-color:var(--blue);background:var(--blue);color:#fff}
+@media (max-width:640px){.seg{grid-template-columns:1fr 1fr}}
+.area-row{display:flex;gap:14px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--blue);height:44px;min-width:0}
+.area-in{width:110px;display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg)}
+.area-in input{width:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;font-weight:700;height:46px;outline:none}
+.area-in:focus-within{border-color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{min-height:44px;font-size:14px;padding:6px 14px;border-radius:999px}
+.counter{display:flex;align-items:center;gap:14px}
+.counter button{width:48px;height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:22px;cursor:pointer}
+.counter output{font-size:22px;font-weight:800;min-width:30px;text-align:center}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 14px;border:1.5px solid var(--line);border-radius:14px;cursor:pointer;transition:border-color .2s,background .2s}
+.opt:has(input:checked){border-color:var(--blue);background:light-dark(#eef3ff,#1d2c4d)}
+.opt input{width:20px;height:20px;accent-color:var(--blue);flex:none}
+.opt span{flex:1;font-weight:600;font-size:15px}
+.opt em{font-style:normal;color:var(--muted);font-size:14px;white-space:nowrap}
+@media (max-width:560px){.opts{grid-template-columns:1fr}}
+
+.summary{position:sticky;top:92px}
+.sum-box{background:var(--navy);color:#fff;border-radius:24px;padding:28px;box-shadow:0 18px 44px rgba(15,27,51,.3);position:relative;overflow:hidden}
+.sum-box::before{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;background:var(--blue);opacity:.55;filter:blur(30px)}
+.sum-box > *{position:relative}
+.sum-box .lbl{opacity:.8;font-size:14px}
+.total{font-size:clamp(42px,5vw,56px);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.total.bump{animation:bump .35s ease}
+@keyframes bump{50%{transform:scale(1.04)}}
+.time{font-weight:600;opacity:.9;font-variant-numeric:tabular-nums}
+.sum-list{list-style:none;margin:18px 0;padding:16px 0;border-block:1px solid rgba(255,255,255,.2);font-size:14px;display:grid;gap:6px}
+.sum-list li{display:flex;justify-content:space-between;gap:10px}
+.sum-box .btn{width:100%}
+.disc{margin-top:12px;font-size:13px;opacity:.8}
+@media (max-width:900px){.calc{grid-template-columns:1fr}.summary{position:static}}
+
+/* order form */
+.form-panel{margin-top:16px}
+.form-panel h3{font-size:20px;margin-bottom:6px}
+.form-panel p.sub{color:var(--muted);font-size:14px;margin-bottom:16px}
+.field{margin-bottom:14px}
+.field > label,.field > .flabel{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.field input,.field textarea{width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px;padding:12px 14px;min-height:50px}
+.field textarea{min-height:84px;resize:vertical}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--blue)}
+.field.bad input{border-color:var(--err)}
+.field .err{display:none;color:var(--err);font-size:13px;margin-top:4px}
+.field.bad .err{display:block}
+.field .hint{color:var(--muted);font-size:13px;margin-top:4px}
+.ctype{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px;border-radius:14px;background:var(--soft)}
+.ctype button{min-height:44px;border:0;background:transparent;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 4px}
+.ctype button svg{flex:none}
+.nick{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding-left:14px}
+.nick b{color:var(--muted)}
+.nick input{border:0;padding-left:4px;background:transparent}
+.nick:focus-within{border-color:var(--blue)}
+.field.bad .nick{border-color:var(--err)}
+.hide{display:none!important}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.form-panel .btn{width:100%}
+.btn .spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;animation:rot .8s linear infinite;display:none}
+.btn.loading .spin{display:inline-block}
+@keyframes rot{to{transform:rotate(360deg)}}
+.result{display:none;text-align:center;padding:10px 0}
+.result.show{display:block;animation:fadeUp .4s ease}
+.result .ico{width:56px;height:56px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center}
+.result.ok .ico{background:light-dark(#e3f6ee,#173a2e);color:var(--ok)}
+.result.fail .ico{background:light-dark(#fde8ea,#3d1e22);color:var(--err)}
+.result h3{margin-bottom:6px}
+.result p{color:var(--muted);font-size:15px;margin-bottom:14px}
+
+/* how */
+.how{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:40px;position:relative}
+.how li{list-style:none;position:relative;padding-top:64px}
+.how li::before{content:"";position:absolute;left:52px;right:-18px;top:24px;height:2px;background:repeating-linear-gradient(90deg,var(--line) 0 8px,transparent 8px 14px)}
+.how li:last-child::before{display:none}
+.how .dot{position:absolute;top:0;left:0;width:48px;height:48px;border-radius:14px;background:var(--blue);color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px rgba(30,79,216,.3)}
+.how h3{font-size:19px;margin-bottom:6px}
+.how p{color:var(--muted);font-size:15px}
+@media (max-width:1000px){.how{grid-template-columns:1fr 1fr;row-gap:36px}.how li:nth-child(2)::before{display:none}}
+@media (max-width:560px){.how{grid-template-columns:1fr}.how li::before{display:none}}
+
+/* team / why */
+.why{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.team-photo{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:4/3.4;box-shadow:var(--shadow)}
+.team-photo img{width:100%;height:115%;object-fit:cover;object-position:center;will-change:transform}
+.team-photo .badge{position:absolute;left:18px;bottom:18px;right:18px;max-width:330px;background:var(--card);color:var(--ink);border-radius:18px;padding:16px 18px;box-shadow:var(--shadow);font-size:14px}
+.team-photo .badge b{display:block;font-size:17px;margin-bottom:2px}
+.why-list{display:grid;gap:14px;margin-top:26px}
+.why-item{display:flex;gap:14px;align-items:flex-start;padding:18px;border-radius:var(--r);background:var(--soft)}
+.why-item .ic{width:46px;height:46px;border-radius:13px;background:var(--card);color:var(--blue);display:grid;place-items:center;flex:none}
+.why-item h3{font-size:17px;margin-bottom:4px}
+.why-item p{color:var(--muted);font-size:15px}
+@media (max-width:900px){.why{grid-template-columns:1fr;gap:32px}}
+
+/* guarantee banner */
+.offer-sec{padding:0 0 96px}
+.offer{position:relative;border-radius:32px;overflow:hidden;color:#fff;padding:64px 56px;min-height:360px;display:flex;align-items:center}
+.offer img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.offer::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,20,40,.88),rgba(10,20,40,.55) 60%,rgba(10,20,40,.25))}
+.offer > div{position:relative;z-index:2;max-width:540px}
+.offer h3{font-size:clamp(28px,3.6vw,42px);margin-bottom:14px}
+.offer p{opacity:.88;margin-bottom:26px;font-size:17px}
+.offer .btn-main{background:var(--coral);box-shadow:none}
+.offer .btn-main:hover{background:#ff5a41}
+@media (max-width:700px){.offer{padding:40px 24px;min-height:0}.offer::after{background:rgba(10,20,40,.72)}}
+
+/* faq */
+.faq-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:48px;align-items:start}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:20px 40px 20px 0;font-weight:700;font-size:17px;position:relative;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";position:absolute;right:8px;top:50%;width:12px;height:12px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-70%) rotate(45deg);transition:transform .25s}
+details[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
+details p{color:var(--muted);padding:0 0 20px;max-width:680px}
+details[open] p{animation:fadeUp .3s ease}
+.ask{margin-top:28px;display:grid;gap:14px;background:var(--soft);border-radius:var(--r);padding:24px}
+.ask b{display:block;font-size:18px}
+.ask span{color:var(--muted);font-size:15px}
+@media (max-width:900px){.faq-grid{grid-template-columns:1fr;gap:16px}}
+
+footer{background:var(--navy);color:#fff;padding:56px 0 120px}
+.ft{display:flex;flex-wrap:wrap;gap:28px;justify-content:space-between}
+.ft p,.ft a{opacity:.75;font-size:15px;text-decoration:none}
+.ft-col{display:grid;gap:6px}
+.ft .logo{opacity:1;font-size:21px}
+@media (min-width:901px){footer{padding-bottom:56px}}
+
+/* sticky mobile cta */
+.m-cta{position:fixed;left:12px;right:12px;bottom:12px;z-index:60;display:none;transition:transform .3s,opacity .3s}
+.m-cta .btn{width:100%;min-height:54px;font-size:16px}
+.m-cta.off{transform:translateY(120%);opacity:0;pointer-events:none}
+@media (max-width:900px){.m-cta{display:block}}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.rv.d1{transition-delay:.08s}.rv.d2{transition-delay:.16s}.rv.d3{transition-delay:.24s}
+.hero-in{animation:heroIn 1s cubic-bezier(.2,.7,.2,1) both}
+.hero-in.d1{animation-delay:.15s}.hero-in.d2{animation-delay:.3s}.hero-in.d3{animation-delay:.45s}
+@keyframes heroIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.flash{animation:flash 1s ease}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(30,79,216,.55)}100%{box-shadow:0 0 0 18px rgba(30,79,216,0)}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<header id="hdr">
+  <div class="wrap hdr">
+    <a class="logo" href="#top" aria-label="Chysto — home">
+      <span class="logo-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg></span>
+      Chysto
+    </a>
+    <nav aria-label="Sections"><ul>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#result">Results</a></li>
+      <li><a href="#calc">Pricing</a></li>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul></nav>
+    <div class="hdr-right">
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle theme">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg>
+      </button>
+      <a class="btn btn-main" href="#calc">Get a price</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="hero-bg" id="heroBg" role="img" aria-label="Cleaner wiping a table in a bright apartment"></div>
+  <div class="wrap">
+    <div>
+      <h1 class="hero-in">A clean home without losing your weekend</h1>
+      <p class="sub hero-in d1">We arrive within 2 hours with our own supplies. You see the price in the calculator right away — and it never goes up on site.</p>
+      <div class="hero-ctas hero-in d2">
+        <a class="btn btn-main" href="#calc">Get your price in 30 seconds</a>
+        <a class="btn btn-glass" href="#result">See the results</a>
+      </div>
+      <div class="pills hero-in d3" id="pills"></div>
+    </div>
+    <div class="glass hero-in d2">
+      <div class="lbl">Regular cleaning, 50 m² apartment</div>
+      <div class="big" id="heroFrom">—</div>
+      <ul>
+        <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>We bring supplies and equipment</li>
+        <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>Pay after you check the result</li>
+        <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>Free re-clean within 24 hours</li>
+      </ul>
+      <a class="btn btn-light" href="#calc">Price my apartment</a>
+    </div>
+  </div>
+  <span class="scroll-hint" aria-hidden="true"></span>
+</section>
+
+<section class="stats" aria-label="Our terms">
+  <div class="wrap">
+    <div class="stat"><b><span class="cnt" data-to="2">0</span> h</b><span>arrival after booking</span></div>
+    <div class="stat"><b><span class="cnt" data-to="15">0</span> min</b><span>manager reply time</span></div>
+    <div class="stat"><b><span class="cnt" data-to="24">0</span> h</b><span>free re-clean window</span></div>
+    <div class="stat"><b><span class="cnt" data-to="0">0</span> ₴</b><span>extra charges on site</span></div>
+  </div>
+</section>
+
+<section id="services">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <h2 class="rv">What we clean</h2>
+        <p class="lead rv d1">Pick a cleaning type — the calculator fills it in and shows the price instantly.</p>
+      </div>
+    </div>
+    <div class="cards" id="cards">
+      <article class="svc rv">
+        <div class="svc-img"><img src="../img/products.jpg" alt="Cleaning supplies and cloths" loading="lazy" width="1200" height="675"><span class="tag">from 30 ₴/m²</span></div>
+        <div class="svc-body"><h3>Regular</h3><p>Routine cleaning: dust, floors, kitchen, bathroom.</p><button class="btn btn-ghost" type="button" data-type="support">Calculate</button></div>
+      </article>
+      <article class="svc rv d1">
+        <div class="svc-img"><img src="../img/team.jpg" alt="Team cleaning a living room" loading="lazy" width="1200" height="675"><span class="tag">from 55 ₴/m²</span></div>
+        <div class="svc-body"><h3>Deep clean</h3><p>Every detail: inside cabinets, tiles, appliances.</p><button class="btn btn-ghost" type="button" data-type="general">Calculate</button></div>
+      </article>
+      <article class="svc rv d2">
+        <div class="svc-img"><img src="../img/kitchen-after.jpg" alt="Clean kitchen after renovation" loading="lazy" width="1200" height="675"><span class="tag">from 80 ₴/m²</span></div>
+        <div class="svc-body"><h3>After renovation</h3><p>Construction dust, paint and glue residue.</p><button class="btn btn-ghost" type="button" data-type="repair">Calculate</button></div>
+      </article>
+      <article class="svc rv d3">
+        <div class="svc-img"><img src="../img/windows.jpg" alt="Cleaning a panoramic window" loading="lazy" width="1200" height="675"><span class="tag">from 18 ₴/m²</span></div>
+        <div class="svc-body"><h3>Windows</h3><p>Glass, frames and sills on both sides.</p><button class="btn btn-ghost" type="button" data-type="windows">Calculate</button></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="ba-sec" id="result">
+  <div class="wrap ba-grid">
+    <div>
+      <h2 class="rv">Drag the slider</h2>
+      <p class="lead rv d1">This is a kitchen before and after a deep clean.</p>
+      <ul class="ba-list rv d2">
+        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>Cabinet fronts and handles — no greasy marks</li>
+        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>Countertop and sink — streak-free</li>
+        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>Before/after photo report — in Telegram</li>
+      </ul>
+      <p class="rv d3" style="margin-top:18px"><span class="note">Demo: real photos from the client's jobs go here</span></p>
+    </div>
+    <div class="ba rv d1" id="ba">
+      <img src="../img/kitchen-after.jpg" alt="Kitchen after cleaning" loading="lazy" width="1200" height="675">
+      <img class="before" src="../img/kitchen-before.jpg" alt="Kitchen before cleaning" loading="lazy" width="1200" height="675">
+      <span class="lab l">Before</span><span class="lab r">After</span>
+      <span class="bar"></span>
+      <span class="knob" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></span>
+      <input type="range" min="0" max="100" value="50" id="baRange" aria-label="Compare before and after">
+    </div>
+  </div>
+</section>
+
+<section id="calc">
+  <div class="wrap">
+    <h2 class="rv">Price calculator</h2>
+    <p class="lead rv d1">The price updates instantly. Lock it in with a request — a manager confirms the way you prefer.</p>
+    <p class="rv d2" style="margin-top:10px"><span class="note">Demo: sample prices — the real formula comes from the client</span></p>
+
+    <div class="calc">
+      <div class="panel rv">
+        <div class="step">
+          <div class="step-t">Cleaning type</div>
+          <div class="seg" id="typeSeg" role="group" aria-label="Cleaning type"></div>
+        </div>
+        <div class="step">
+          <div class="step-t"><label for="areaRange">Area</label><small>20–200 m²</small></div>
+          <div class="area-row">
+            <input type="range" id="areaRange" min="20" max="200" step="1" value="50" aria-label="Area in square metres">
+            <div class="area-in"><input type="number" id="areaNum" min="20" max="200" value="50" inputmode="numeric" aria-label="Enter area"><span>m²</span></div>
+          </div>
+          <div class="chips" id="presets" role="group" aria-label="Typical area"></div>
+        </div>
+        <div class="step">
+          <div class="step-t">Bathrooms<small>first one included</small></div>
+          <div class="counter">
+            <button type="button" id="bathMinus" aria-label="Fewer bathrooms">−</button>
+            <output id="bathOut" aria-live="polite">1</output>
+            <button type="button" id="bathPlus" aria-label="More bathrooms">+</button>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-t">Extras</div>
+          <div class="opts" id="opts"></div>
+        </div>
+      </div>
+
+      <div class="summary">
+        <div class="sum-box rv d1" id="sumBox">
+          <div class="lbl">Cleaning price</div>
+          <div class="total" id="total" aria-live="polite">0 ₴</div>
+          <div class="time" id="time">≈ 0 h</div>
+          <ul class="sum-list" id="sumList"></ul>
+          <a class="btn btn-light" href="#order" id="toOrder">Book at this price</a>
+          <p class="disc">A manager confirms the final price before the visit. If the job turns out different on site, we'll tell you before we start.</p>
+        </div>
+
+        <div class="panel form-panel" id="order">
+          <form id="orderForm" novalidate>
+            <h3>Book at this price</h3>
+            <p class="sub">We'll reply within 15 minutes.</p>
+            <div class="field" id="fName">
+              <label for="name">Name</label>
+              <input id="name" name="name" autocomplete="given-name" placeholder="What should we call you?">
+              <div class="err">Please enter your name</div>
+            </div>
+            <div class="field">
+              <span class="flabel" id="ctLbl">How should we contact you?</span>
+              <div class="ctype" id="ctype" role="group" aria-labelledby="ctLbl">
+                <button type="button" data-c="call" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Call</button>
+                <button type="button" data-c="tg" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/></svg>Telegram</button>
+                <button type="button" data-c="viber" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3c5 0 8 2.5 8 7.5S17 18 12 18l-4 3v-3.5C5.5 16.5 4 14 4 10.5 4 5.5 7 3 12 3z"/></svg>Viber</button>
+              </div>
+            </div>
+            <div class="field" id="fPhone">
+              <label for="phone">Phone number</label>
+              <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+380 (__) ___-__-__">
+              <div class="err">Enter the full number: +380 and 9 digits</div>
+            </div>
+            <div class="field hide" id="fTg">
+              <label for="tg">Telegram username</label>
+              <div class="nick"><b>@</b><input id="tg" name="tg" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="nickname"></div>
+              <div class="err">At least 5 characters: Latin letters, digits, _</div>
+              <div class="hint">Find it in Telegram → Settings → Username</div>
+            </div>
+            <div class="field">
+              <label for="date">Preferred date</label>
+              <input id="date" name="date" type="date">
+            </div>
+            <div class="field">
+              <label for="comment">Comment</label>
+              <textarea id="comment" name="comment" placeholder="Floor, intercom, pets, wishes"></textarea>
+            </div>
+            <div class="hp" aria-hidden="true"><label>Leave empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+            <button class="btn btn-main" type="submit" id="sendBtn"><span class="spin"></span><span id="sendTxt">Send request</span></button>
+          </form>
+          <div class="result ok" id="okBox" role="status">
+            <div class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></div>
+            <h3>Request received</h3>
+            <p id="okTxt">A manager will contact you shortly.</p>
+            <p style="font-size:13px">In this demo the request is not sent anywhere.</p>
+            <button class="btn btn-ghost" type="button" id="againBtn">New request</button>
+          </div>
+          <div class="result fail" id="failBox" role="alert">
+            <div class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></div>
+            <h3>Couldn't send</h3>
+            <p>Check your connection and try again, or message us on Telegram.</p>
+            <button class="btn btn-ghost" type="button" id="retryBtn">Try again</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how" style="background:var(--soft)">
+  <div class="wrap">
+    <h2 class="rv">How it works</h2>
+    <p class="lead rv d1">From request to a clean home — four steps, no surprises.</p>
+    <ul class="how">
+      <li class="rv"><div class="dot"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div><h3>Get a price</h3><p>The calculator shows the cost and time instantly — no calls needed.</p></li>
+      <li class="rv d1"><div class="dot"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/></svg></div><h3>We confirm</h3><p>A manager checks the details and arrival time within 15 minutes.</p></li>
+      <li class="rv d2"><div class="dot"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/></svg></div><h3>We clean</h3><p>The team arrives with its own supplies and equipment.</p></li>
+      <li class="rv d3"><div class="dot"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></div><h3>You check</h3><p>Pay after inspection. Something's off — we'll redo it.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap why">
+    <div class="team-photo rv">
+      <img src="../img/team.jpg" alt="Cleaning team tidying a living room" loading="lazy" id="teamImg" width="1200" height="675">
+      <div class="badge"><b>Our own team, not random people</b>Every cleaner is trained and vetted before their first job.</div>
+    </div>
+    <div>
+      <h2 class="rv">Why people choose us</h2>
+      <div class="why-list">
+        <div class="why-item rv d1"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><h3>Arrival within 2 hours</h3><p>For urgent jobs within the city.</p></div></div>
+        <div class="why-item rv d2"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19c8 0 14-6 14-14-8 0-14 6-14 14zM5 19l7-7"/></svg></div><div><h3>Eco-friendly products</h3><p>Safe for kids and pets, no harsh smell.</p></div></div>
+        <div class="why-item rv d3"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div><div><h3>No price increase on site</h3><p>You pay the calculator price as long as the scope matches.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="offer-sec">
+  <div class="wrap">
+    <div class="offer rv">
+      <img src="../img/products.jpg" alt="" loading="lazy" width="1200" height="675">
+      <div>
+        <h3>Spotless — or we'll redo it for free</h3>
+        <p>Found a missed spot within 24 hours? The team comes back and fixes it at no extra cost.</p>
+        <a class="btn btn-main" href="#calc">Get a price</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" style="background:var(--soft)">
+  <div class="wrap faq-grid">
+    <div>
+      <h2 class="rv">Questions & answers</h2>
+      <div class="ask rv d1">
+        <div><b>Didn't find an answer?</b><span>Message us — we reply within 15 minutes.</span></div>
+        <a class="btn btn-main" href="#order">Ask a question</a>
+      </div>
+    </div>
+    <div class="faq rv d1">
+      <details><summary>Do I need to be home during cleaning?</summary><p>No. You can leave the keys with a concierge or neighbour — we'll send a before/after photo report.</p></details>
+      <details><summary>What products do you use?</summary><p>Certified eco-friendly products with no harsh smell. If you have your own, we'll use them.</p></details>
+      <details><summary>Can the price change on site?</summary><p>Only if the area or scope differs from the request. Then a manager agrees the new amount before work starts.</p></details>
+      <details><summary>How do I pay?</summary><p>Cash or card, after you accept the work.</p></details>
+      <details><summary>What if something gets damaged?</summary><p>The team's liability is insured — we cover the cost.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap ft">
+    <div class="ft-col"><a class="logo" href="#top">Chysto</a><p>Apartment and house cleaning</p></div>
+    <div class="ft-col"><p>Phone: +380 00 000 00 00</p><p>Telegram: @company_name</p></div>
+    <div class="ft-col"><p>Daily 8:00–21:00</p><p>Demo for discussion, 2026 · <a href="../" style="opacity:1;text-decoration:underline">Українська</a></p></div>
+  </div>
+</footer>
+
+<div class="m-cta" id="mCta"><a class="btn btn-main" href="#calc">Get a price</a></div>
+
+<script>
+{
+/* ====== ЦІНИ — один конфіг. Ту саму формулу повторює серверна функція ====== */
+const PRICES = {
+  types: {
+    support:  { name:"Regular", perM2:30,  minutesPerM2:2.2 },
+    general:  { name:"Deep clean",  perM2:55,  minutesPerM2:4 },
+    repair:   { name:"After renovation", perM2:80, minutesPerM2:5.5 },
+    windows:  { name:"Windows",       perM2:18,  minutesPerM2:1.2 }
+  },
+  minOrder: 1200,
+  extraBath: { price:350, minutes:40 },
+  options: {
+    oven:   { name:"Oven",    price:350, minutes:40 },
+    fridge: { name:"Fridge", price:300, minutes:35 },
+    balcony:{ name:"Balcony",     price:400, minutes:45 },
+    sofa:   { name:"Sofa dry-cleaning", price:900, minutes:60 }
+  },
+  presets:[30,45,60,80,100]
+};
+function calcPrice(s){
+  const t = PRICES.types[s.type];
+  let sum = t.perM2 * s.area, min = t.minutesPerM2 * s.area;
+  sum += (s.baths - 1) * PRICES.extraBath.price; min += (s.baths - 1) * PRICES.extraBath.minutes;
+  s.opts.forEach(k => { sum += PRICES.options[k].price; min += PRICES.options[k].minutes; });
+  sum = Math.max(PRICES.minOrder, Math.round(sum / 10) * 10);
+  return { sum, hours: Math.max(1, Math.round(min / 30) / 2) };
+}
+
+const state = { type:"general", area:50, baths:1, opts:new Set() };
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("en-US") + " ₴";
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* cards + segment + hero pills */
+const cards = $("cards"), seg = $("typeSeg"), pills = $("pills");
+Object.entries(PRICES.types).forEach(([k,t], i) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.dataset.type = k; b.textContent = t.name;
+  seg.appendChild(b);
+  const p = document.createElement("a");
+  p.href = "#calc"; p.dataset.type = k; p.textContent = t.name;
+  pills.appendChild(p);
+});
+function pickType(k){
+  setType(k);
+  $("calc").scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+  const sb = $("sumBox"); sb.classList.remove("flash"); void sb.offsetWidth; sb.classList.add("flash");
+}
+cards.addEventListener("click", e => { const b = e.target.closest("[data-type]"); if (b) pickType(b.dataset.type); });
+pills.addEventListener("click", e => { const b = e.target.closest("[data-type]"); if (b) { e.preventDefault(); pickType(b.dataset.type); } });
+seg.addEventListener("click", e => { const b = e.target.closest("[data-type]"); if (b) setType(b.dataset.type); });
+function setType(k){ state.type = k; render(); }
+
+/* area */
+const range = $("areaRange"), num = $("areaNum"), presets = $("presets");
+PRICES.presets.forEach(v => {
+  const b = document.createElement("button"); b.type="button"; b.dataset.v=v; b.textContent = v + " m²"; presets.appendChild(b);
+});
+presets.addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (b) setArea(+b.dataset.v); });
+range.addEventListener("input", () => setArea(+range.value));
+num.addEventListener("input", () => { const v = +num.value; if (v >= 20 && v <= 200) setArea(v, true); });
+num.addEventListener("blur", () => setArea(Math.min(200, Math.max(20, +num.value || 20))));
+function setArea(v, fromNum){ state.area = v; range.value = v; if (!fromNum) num.value = v; render(); }
+
+/* baths */
+$("bathMinus").onclick = () => { if (state.baths > 1) { state.baths--; render(); } };
+$("bathPlus").onclick  = () => { if (state.baths < 5) { state.baths++; render(); } };
+
+/* options */
+const opts = $("opts");
+Object.entries(PRICES.options).forEach(([k,o]) => {
+  const l = document.createElement("label"); l.className = "opt";
+  l.innerHTML = `<input type="checkbox" value="${k}"><span>${o.name}</span><em>+${o.price} ₴</em>`;
+  opts.appendChild(l);
+});
+opts.addEventListener("change", e => { e.target.checked ? state.opts.add(e.target.value) : state.opts.delete(e.target.value); render(); });
+
+/* animated number */
+function tween(el, from, to, dur, suffix, done){
+  const t0 = performance.now();
+  if (reduce || !dur) { el.textContent = suffix ? fmt(to) : to; done && done(to); return; }
+  let raf;
+  const tick = now => {
+    const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    const v = Math.round(from + (to - from) * e);
+    el.textContent = suffix ? fmt(v) : v;
+    done && done(v);
+    if (p < 1) raf = requestAnimationFrame(tick);
+  };
+  raf = requestAnimationFrame(tick);
+  return () => cancelAnimationFrame(raf);
+}
+let shown = 0, stopTotal;
+function animateTo(target){
+  stopTotal && stopTotal();
+  stopTotal = tween($("total"), shown, target, 550, true, v => shown = v);
+  const t = $("total"); t.classList.remove("bump"); void t.offsetWidth; t.classList.add("bump");
+}
+
+function render(){
+  [...seg.children].forEach(b => b.setAttribute("aria-pressed", b.dataset.type === state.type));
+  [...presets.children].forEach(b => b.setAttribute("aria-pressed", +b.dataset.v === state.area));
+  $("bathOut").textContent = state.baths;
+  const r = calcPrice({ ...state, opts:[...state.opts] });
+  animateTo(r.sum);
+  $("time").textContent = "≈ " + r.hours + " h of work";
+  const t = PRICES.types[state.type];
+  const rows = [[t.name, state.area + " m²"], ["Bathrooms", state.baths]];
+  state.opts.forEach(k => rows.push([PRICES.options[k].name, "+" + PRICES.options[k].price + " ₴"]));
+  $("sumList").innerHTML = rows.map(([a,b]) => `<li><span>${a}</span><b>${b}</b></li>`).join("");
+}
+const heroSum = calcPrice({ type:"support", area:50, baths:1, opts:[] }).sum;
+$("heroFrom").textContent = fmt(heroSum);
+render();
+
+/* ====== контакт: Дзвінок / Telegram / Viber ====== */
+let ctype = "call";
+$("ctype").addEventListener("click", e => {
+  const b = e.target.closest("[data-c]"); if (!b) return;
+  ctype = b.dataset.c;
+  [...$("ctype").children].forEach(x => x.setAttribute("aria-pressed", x === b));
+  const tg = ctype === "tg";
+  $("fPhone").classList.toggle("hide", tg);
+  $("fTg").classList.toggle("hide", !tg);
+  $("fPhone").classList.remove("bad"); $("fTg").classList.remove("bad");
+  $("phone").previousElementSibling.textContent = ctype === "viber" ? "Viber number" : "Phone number";
+  (tg ? $("tg") : $("phone")).focus({ preventScroll:true });
+});
+
+/* маска +380 (XX) XXX-XX-XX */
+const phone = $("phone");
+function phoneDigits(v){
+  let d = v.replace(/\D/g, "");
+  if (d.startsWith("380")) d = d.slice(3);
+  else if (d.startsWith("80")) d = d.slice(2);
+  d = d.replace(/^0+/, ""); // люди звикли писати 067… — нуль уже є в +380
+  return d.slice(0, 9);
+}
+function maskPhone(d){
+  if (!d) return "";
+  let s = "+380 (" + d.slice(0,2);
+  if (d.length >= 2) s += ") ";
+  s += d.slice(2,5);
+  if (d.length > 5) s += "-" + d.slice(5,7);
+  if (d.length > 7) s += "-" + d.slice(7,9);
+  return s;
+}
+phone.addEventListener("focus", () => { if (!phone.value) phone.value = "+380 ("; });
+phone.addEventListener("blur", () => { if (!phoneDigits(phone.value)) phone.value = ""; });
+let prevDigits = "";
+phone.addEventListener("input", e => {
+  let d = phoneDigits(phone.value);
+  /* стерли дужку чи дефіс — стираємо й цифру перед ними */
+  if (e.inputType === "deleteContentBackward" && d === prevDigits) d = d.slice(0, -1);
+  prevDigits = d;
+  phone.value = maskPhone(d) || "+380 (";
+  if ($("fPhone").classList.contains("bad")) check();
+});
+const tgIn = $("tg");
+tgIn.addEventListener("input", () => {
+  tgIn.value = tgIn.value.replace(/^@+/, "").replace(/\s/g, "");
+  if ($("fTg").classList.contains("bad")) check();
+});
+
+/* ====== форма ====== */
+const form = $("orderForm");
+const tgRe = /^[a-zA-Z][a-zA-Z0-9_]{4,31}$/;
+function check(){
+  let ok = true;
+  const n = $("name").value.trim();
+  $("fName").classList.toggle("bad", n.length < 2); if (n.length < 2) ok = false;
+  if (ctype === "tg") {
+    const good = tgRe.test(tgIn.value.trim());
+    $("fTg").classList.toggle("bad", !good); if (!good) ok = false;
+  } else {
+    const good = phoneDigits(phone.value).length === 9;
+    $("fPhone").classList.toggle("bad", !good); if (!good) ok = false;
+  }
+  return ok;
+}
+$("name").addEventListener("input", () => { if ($("fName").classList.contains("bad")) check(); });
+
+/*
+  У робочій версії тут буде:
+    fetch("/.netlify/functions/order", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload) })
+  Серверна функція: перевіряє поля й honeypot, обмежує частоту заявок,
+  ПЕРЕРАХОВУЄ ціну тією ж calcPrice() і лише тоді шле sendMessage у Telegram.
+  Токен бота й chat_id живуть тільки в змінних середовища сервера, у браузер не потрапляють.
+*/
+function fakeSend(payload){
+  return new Promise((res) => setTimeout(() => res({ ok:true }), 1200));
+}
+
+let sending = false;
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  if (sending) return;
+  if (form.website.value) return; // honeypot
+  if (!check()) { form.querySelector(".field.bad input").focus(); return; }
+  sending = true;
+  const btn = $("sendBtn"); btn.classList.add("loading"); btn.disabled = true; $("sendTxt").textContent = "Sending…";
+  const contact = ctype === "tg" ? { via:"telegram", value:"@" + tgIn.value.trim() }
+                                 : { via: ctype === "viber" ? "viber" : "call", value:"+380" + phoneDigits(phone.value) };
+  const payload = {
+    name: form.name.value.trim(), contact,
+    date: form.date.value, comment: form.comment.value.trim(),
+    calc: { type: state.type, area: state.area, baths: state.baths, opts: [...state.opts] }
+  };
+  try {
+    const r = await fakeSend(payload);
+    if (!r.ok) throw new Error();
+    $("okTxt").textContent = { call:"A manager will call you back shortly.", tg:"A manager will message you on Telegram shortly.", viber:"A manager will message you on Viber shortly." }[ctype];
+    form.style.display = "none"; $("okBox").classList.add("show");
+  } catch {
+    form.style.display = "none"; $("failBox").classList.add("show");
+  } finally {
+    sending = false; btn.classList.remove("loading"); btn.disabled = false; $("sendTxt").textContent = "Send request";
+  }
+});
+$("againBtn").onclick = () => { form.reset(); $("okBox").classList.remove("show"); form.style.display = ""; };
+$("retryBtn").onclick = () => { $("failBox").classList.remove("show"); form.style.display = ""; };
+$("toOrder").addEventListener("click", () => setTimeout(() => $("name").focus({ preventScroll:true }), 500));
+
+/* ====== до / після ====== */
+const ba = $("ba"), baRange = $("baRange");
+baRange.addEventListener("input", () => ba.style.setProperty("--pos", baRange.value + "%"));
+/* підказка: повзунок сам трохи «ходить», коли блок з'являється */
+new IntersectionObserver((es, o) => es.forEach(x => {
+  if (!x.isIntersecting || reduce) return;
+  o.disconnect();
+  const seq = [50, 25, 75, 50]; let i = 0;
+  const go = () => {
+    if (i >= seq.length - 1) return;
+    const a = seq[i], b = seq[++i], t0 = performance.now();
+    const step = now => {
+      const p = Math.min(1, (now - t0) / 700), e = p < .5 ? 2*p*p : 1 - Math.pow(-2*p + 2, 2) / 2;
+      const v = a + (b - a) * e; baRange.value = v; ba.style.setProperty("--pos", v + "%");
+      p < 1 ? requestAnimationFrame(step) : setTimeout(go, 150);
+    };
+    requestAnimationFrame(step);
+  };
+  setTimeout(go, 600);
+}), { threshold:.5 }).observe(ba);
+
+/* ====== лічильники ====== */
+new IntersectionObserver((es, o) => es.forEach(x => {
+  if (!x.isIntersecting) return; o.disconnect();
+  document.querySelectorAll(".cnt").forEach((el, i) => {
+    const to = +el.dataset.to;
+    if (to === 0) { let n = 9; const iv = setInterval(() => { el.textContent = n; if (n-- <= 0) clearInterval(iv); }, reduce ? 0 : 90); return; }
+    setTimeout(() => tween(el, 0, to, 1400), i * 120);
+  });
+}), { threshold:.4 }).observe(document.querySelector(".stats"));
+
+/* ====== поява при прокрутці ====== */
+const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add("in"); io.unobserve(x.target); } }), { threshold:.12 });
+document.querySelectorAll(".rv").forEach(el => io.observe(el));
+
+/* ====== паралакс + шапка ====== */
+const heroBg = $("heroBg"), teamImg = $("teamImg"), hdr = $("hdr");
+let ticking = false;
+function onScroll(){
+  const y = scrollY;
+  hdr.classList.toggle("solid", y > 40);
+  if (!reduce) {
+    if (y < innerHeight * 1.2) heroBg.style.transform = `translate3d(0,${y * 0.3}px,0) scale(1.05)`;
+    const r = teamImg.parentElement.getBoundingClientRect();
+    if (r.bottom > 0 && r.top < innerHeight) {
+      const p = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
+      teamImg.style.transform = `translate3d(0,${-7 + p * -14}%,0)`;
+    }
+  }
+  ticking = false;
+}
+addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive:true });
+onScroll();
+
+/* мобільна кнопка: ховаємо на першому екрані й коли калькулятор видно */
+const mCta = $("mCta");
+let calcVisible = false;
+new IntersectionObserver(es => es.forEach(x => { calcVisible = x.isIntersecting; upd(); }), { threshold:.05 }).observe($("calc"));
+function upd(){ mCta.classList.toggle("off", calcVisible || scrollY < innerHeight * .6); }
+addEventListener("scroll", upd, { passive:true }); upd();
+
+/* theme */
+$("themeBtn").onclick = () => {
+  const root = document.documentElement;
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+};
+}
+</script>
+</body>
+</html>
